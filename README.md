@@ -91,24 +91,48 @@ release config (`network_security_config.xml`) only trusts system CAs.
 ## Runtime hook (Frida)
 
 The debug APK bundles `frida-gadget` (`app/src/debug/jniLibs/arm64-v8a/`,
-re-download with the command below if missing — it's gitignored for size).
-No root needed: the gadget starts its own listener as soon as the app
-process starts.
+re-download with the command below if missing — it's gitignored for size)
+in **listen** mode, configured by `libfrida-gadget.config.so` (same
+directory). No root needed: the gadget opens its own listener on
+`127.0.0.1:27042` as soon as the app process starts - confirmed on-device
+via `adb forward tcp:27042 tcp:27042` + `frida-ps -H 127.0.0.1:27042`
+(shows a process named `Gadget`).
 
-1. Install [Luma](https://luma.frida.re/) (the official Frida GUI) or the
-   `frida-tools` CLI (`pipx install frida-tools`), matching the gadget's
-   Frida version (currently **17.30.0** - check with
-   `strings app/src/debug/jniLibs/arm64-v8a/libfrida-gadget.so | grep -E '^1[5-9]\.[0-9]+\.[0-9]+$'`
-   if you re-download a different one).
-2. Connect the device over USB, install and launch the debug APK.
-3. Attach to the **Gadget** process:
-   ```bash
-   frida -U Gadget -l frida/bypass_premium.js
-   ```
-   Or in Luma: USB device → process list → `Gadget` → open a REPL/tracer
-   and paste the contents of `frida/bypass_premium.js`.
-4. In the app, open **Premium content** — it unlocks immediately, and the
-   console prints `[hook] isPremiumUser() called - forcing true`.
+**The hook script must be compiled first.** Modern Frida (16+) dropped the
+bare global `Java` - `frida/bypass_premium.js` imports it from
+`frida-java-bridge` and has to be bundled with `frida-compile` before
+loading; loading the raw `.js` directly fails with
+`ReferenceError: 'Java' is not defined` (verified - this is not optional).
+
+```bash
+cd frida
+# npm install, however you have node available - e.g. via Docker if you
+# don't have node/npm on the host:
+docker run --rm -v "$PWD":/work -w /work node:20-alpine npm install
+
+# compile (needs frida-tools: pipx install frida-tools)
+frida-compile bypass_premium.js -o bypass_premium.bundle.js
+```
+
+Then, with the device connected over USB and the debug APK installed and
+running:
+
+```bash
+frida -U Gadget -l frida/bypass_premium.bundle.js
+```
+
+Or in Luma: USB device → process list → `Gadget` → open a REPL/tracer and
+paste the contents of `bypass_premium.bundle.js` (**not** the source file -
+same bridge requirement applies there). Luma's bundled Frida version can be
+checked with `strings /usr/lib/luma/frida-1.0/64/frida-agent.so | grep -E '^1[5-9]\.[0-9]+\.[0-9]+$'`
+and should match the gadget's version (currently **17.30.0** - check the
+gadget with `strings app/src/debug/jniLibs/arm64-v8a/libfrida-gadget.so | grep -E '^1[5-9]\.[0-9]+\.[0-9]+$'`
+if you re-download a different one).
+
+In the app, open **Premium content** — it unlocks immediately (hero
+banner + modules), and the console prints
+`[hook] isPremiumUser() called - forcing true`. Verified end-to-end: the
+backend's `/premium/check` still returns `{"premium": false}` throughout.
 
 To re-download the gadget for a different arch/version:
 ```bash

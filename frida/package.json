@@ -1,0 +1,8 @@
+{
+  "name": "securedemo-frida-scripts",
+  "private": true,
+  "description": "Frida hook scripts for the SecureDemo app, compiled with frida-compile before use.",
+  "dependencies": {
+    "frida-java-bridge": "*"
+  }
+}

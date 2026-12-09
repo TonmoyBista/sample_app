@@ -14,3 +14,6 @@ backend/node_modules/
 
 # Downloaded Frida gadget binary - large and easy to re-fetch, see README.
 app/src/debug/jniLibs/
+
+frida/node_modules/
+frida/*.bundle.js
