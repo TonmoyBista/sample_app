@@ -20,6 +20,13 @@ runtime hook).
 2. **Profile** (`ProfileActivity`) — calls `GET /me`, shows user details.
 3. **Premium** (`PremiumActivity`) — calls `PremiumChecker.isPremiumUser()`,
    which calls `GET /premium/check`, and renders a locked or unlocked state.
+   `isPremiumUser()` is a plain synchronous method that returns `boolean` -
+   no callback interface - so it's a one-line target for a Frida hook.
+
+Debug builds also bundle the Frida gadget (`frida-gadget`, loaded in
+`SecureDemoApp.onCreate()` - see `app/src/debug/jniLibs/`), so the app can be
+hooked over USB without rooting the device. See **Runtime hook (Frida)**
+below.
 
 ## Backend
 
@@ -77,10 +84,41 @@ release config (`network_security_config.xml`) only trusts system CAs.
    and watch the `GET /premium/check` request/response.
 4. **Bypass A (mock response):** rewrite the intercepted response body to
    `{"premium": true}` in mitmproxy/Burp and show the app unlock.
-5. **Bypass B (runtime hook):** use Frida to hook
-   `PremiumChecker.isPremiumUser` and force its callback's `onResult` to
-   `true`, regardless of what the server returns — show it works even
-   with the proxy off.
+5. **Bypass B (runtime hook):** see below — hook `isPremiumUser()` directly
+   with Frida/Luma and show it unlocks even with the proxy off and the
+   backend still saying `false`.
+
+## Runtime hook (Frida)
+
+The debug APK bundles `frida-gadget` (`app/src/debug/jniLibs/arm64-v8a/`,
+re-download with the command below if missing — it's gitignored for size).
+No root needed: the gadget starts its own listener as soon as the app
+process starts.
+
+1. Install [Luma](https://luma.frida.re/) (the official Frida GUI) or the
+   `frida-tools` CLI (`pipx install frida-tools`), matching the gadget's
+   Frida version (currently **17.30.0** - check with
+   `strings app/src/debug/jniLibs/arm64-v8a/libfrida-gadget.so | grep -E '^1[5-9]\.[0-9]+\.[0-9]+$'`
+   if you re-download a different one).
+2. Connect the device over USB, install and launch the debug APK.
+3. Attach to the **Gadget** process:
+   ```bash
+   frida -U Gadget -l frida/bypass_premium.js
+   ```
+   Or in Luma: USB device → process list → `Gadget` → open a REPL/tracer
+   and paste the contents of `frida/bypass_premium.js`.
+4. In the app, open **Premium content** — it unlocks immediately, and the
+   console prints `[hook] isPremiumUser() called - forcing true`.
+
+To re-download the gadget for a different arch/version:
+```bash
+curl -L -o gadget.so.xz \
+  https://github.com/frida/frida/releases/download/<version>/frida-gadget-<version>-android-<arch>.so.xz
+unxz gadget.so.xz
+mv gadget.so app/src/debug/jniLibs/<arch>/libfrida-gadget.so
+```
+(`<arch>` is `arm64-v8a`, `armeabi-v7a`, `x86`, or `x86_64` to match the
+device; the gadget filename uses `arm64`/`arm`/`x86`/`x86_64`.)
 
 ## Notes
 

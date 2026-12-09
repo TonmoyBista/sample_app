@@ -11,3 +11,6 @@ captures/
 backend/node_modules/
 
 .claude/
+
+# Downloaded Frida gadget binary - large and easy to re-fetch, see README.
+app/src/debug/jniLibs/
