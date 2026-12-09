@@ -32,6 +32,10 @@ android {
                     usesCleartextTraffic  : "false"
             ]
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Demo convenience only: signs the release build with the auto-
+            // generated debug keystore so it's directly installable without
+            // a real signing key. Never do this for a real release build.
+            signingConfig signingConfigs.debug
         }
     }
 
