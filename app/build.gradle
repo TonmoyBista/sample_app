@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.demo.securedemo'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.demo.securedemo"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        debug {
+            // Trust user-added CA certificates in debug builds so the traffic
+            // can be intercepted with mitmproxy / Burp for the demo, and
+            // allow plain HTTP (cleartext) for local/adb-reverse testing
+            // against a backend that isn't behind ngrok's HTTPS yet.
+            manifestPlaceholders = [
+                    networkSecurityConfig : "@xml/network_security_config_debug",
+                    usesCleartextTraffic  : "true"
+            ]
+        }
+        release {
+            minifyEnabled false
+            manifestPlaceholders = [
+                    networkSecurityConfig : "@xml/network_security_config",
+                    usesCleartextTraffic  : "false"
+            ]
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}

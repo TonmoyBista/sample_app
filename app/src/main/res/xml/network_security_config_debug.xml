@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug-only network security config: trusts user-added CAs (e.g. mitmproxy's
+  or Burp's CA) so HTTPS traffic can be intercepted for the demo. Never ship
+  this config in a release build - see network_security_config.xml for that.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

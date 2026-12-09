@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+      Forced Light (not DayNight): every color in this app is a hardcoded
+      hex value with no dark-mode counterpart, so letting the system switch
+      to its dark text/hint colors against our fixed white backgrounds made
+      text disappear when the device was in dark mode.
+    -->
+    <style name="Theme.SecureDemo" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorPrimaryDark">@color/surface</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_muted</item>
+        <item name="android:statusBarColor" tools:targetApi="23">@color/surface</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">true</item>
+    </style>
+</resources>

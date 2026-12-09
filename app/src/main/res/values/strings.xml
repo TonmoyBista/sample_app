@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SecureDemo</string>
+
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to your account</string>
+    <string name="username_hint">Username</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button">Log in</string>
+    <string name="login_error_empty">Enter a username and password</string>
+    <string name="login_error_failed">Couldn\'t sign in. Check your credentials.</string>
+    <string name="login_error_network">Couldn\'t reach the server. Check the server URL in settings.</string>
+
+    <string name="server_settings_title">Server settings</string>
+    <string name="server_settings_subtitle">Only reachable through the hidden shortcut</string>
+    <string name="server_url_label">Base URL</string>
+    <string name="save_and_restart">Save and restart</string>
+    <string name="server_url_hint">https://xxxx.ngrok-free.app</string>
+    <string name="server_url_saved">Server URL saved</string>
+    <string name="server_url_invalid">Enter a valid URL</string>
+    <string name="access_token_label">Access token (current session)</string>
+    <string name="access_token_none">No active session</string>
+
+    <string name="profile_title">Account</string>
+    <string name="profile_plan_free">Free plan</string>
+    <string name="profile_member_since">Member since</string>
+    <string name="profile_status">Status</string>
+    <string name="profile_status_active">Active</string>
+    <string name="view_premium_content">View premium content</string>
+    <string name="log_out">Log out</string>
+
+    <string name="premium_title">Premium content</string>
+    <string name="premium_locked_subtitle">Upgrade to unlock this section</string>
+    <string name="premium_locked_badge">Locked</string>
+    <string name="premium_unlocked_badge">Unlocked</string>
+    <string name="upgrade_now">Upgrade now</string>
+    <string name="checking_access">Checking access…</string>
+
+    <string name="premium_hero_title">You\'re on Premium</string>
+    <string name="stat_modules_label">Modules</string>
+    <string name="stat_modules_value">4</string>
+    <string name="stat_exports_label">Exports</string>
+    <string name="stat_exports_value">∞</string>
+    <string name="stat_support_label">Support SLA</string>
+    <string name="stat_support_value">1h</string>
+
+    <string name="module_report_title">Advanced report</string>
+    <string name="module_report_desc">Deep usage analytics</string>
+    <string name="module_export_title">Export tools</string>
+    <string name="module_export_desc">CSV and PDF export</string>
+    <string name="module_support_title">Priority support</string>
+    <string name="module_support_desc">Under 1 hour reply</string>
+</resources>
