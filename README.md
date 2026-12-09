@@ -80,6 +80,11 @@ release config (`network_security_config.xml`) only trusts system CAs.
 
 1. Install the debug APK, log in, show the premium screen is locked.
 2. `jadx -d out app-debug.apk` and find `com.demo.securedemo.net.PremiumChecker.isPremiumUser()`.
+   While you're in there, also show `com.demo.securedemo.net.DebugSecrets` -
+   a hardcoded "internal admin" username/password/API key that's never
+   displayed anywhere in the app's UI, but sits in plain text in the
+   compiled class file for anyone who decompiles the APK. Classic
+   hardcoded-secrets-in-the-binary finding.
 3. Install mitmproxy's (or Burp's) CA on the device, set the device proxy,
    and watch the `GET /premium/check` request/response.
 4. **Bypass A (mock response):** rewrite the intercepted response body to
